@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Number Architect - Galaxy Sequence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #1e293b; transition: all 0.3s ease; overflow-x: hidden; touch-action: manipulation; }
+        .navy-bg { background-color: #1e3a8a; }
+        .emerald-bg { background-color: #10b981; }
+        .emerald-text { color: #10b981; }
+        .navy-text { color: #1e3a8a; }
+        .game-card { background: white; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
+        
+        .lang-btn { position: fixed; top: 20px; right: 20px; z-index: 100; }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        /* Input Field Visuals */
+        .blueprint-input {
+            width: 80px;
+            height: 60px;
+            border: 3px solid #cbd5e1;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 800;
+            color: #1e3a8a;
+            font-size: 24px;
+            background: #f8fafc;
+            transition: all 0.2s;
+            margin: 0 5px;
+            outline: none;
+        }
+        .blueprint-input:focus { border-color: #10b981; background: #ecfdf5; transform: scale(1.05); }
+        .blueprint-input.answered { border-color: #1e3a8a; background: #eff6ff; pointer-events: none; }
+
+        .tips-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #f0fdf4;
+            color: #10b981;
+            transition: all 0.3s;
+            border: 2px solid #10b981;
+        }
+        .tips-btn:hover { background: #10b981; color: white; transform: rotate(15deg); }
+        .feedback-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="lang-btn flex gap-2">
+        <button onclick="setLanguage('id')" id="btn-id" class="px-4 py-2 rounded-lg font-bold transition shadow-md">ID</button>
+        <button onclick="setLanguage('en')" id="btn-en" class="px-4 py-2 rounded-lg font-bold transition shadow-md">EN</button>
+    </div>
+
+    <div id="game-container" class="w-full max-w-4xl">
+        <div id="setup-screen" class="game-card p-12 text-center">
+            <h1 class="text-4xl font-extrabold navy-text mb-2 italic tracking-tighter uppercase">THE NUMBER ARCHITECT</h1>
+            <p id="txt-setup-desc" class="text-slate-500 mb-8 font-bold text-lg">Galaxy Sequence Mapper</p>
+            <div class="max-w-xs mx-auto space-y-4 mb-8 text-left">
+                <div>
+                    <label id="lbl-name" class="block text-xs font-bold text-slate-400 mb-1 tracking-widest uppercase">NAMA LENGKAP</label>
+                    <input type="text" id="user-name" class="w-full p-3 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold focus:border-blue-900 outline-none" placeholder="...">
+                </div>
+                <div>
+                    <label id="lbl-gender" class="block text-xs font-bold text-slate-400 mb-1 tracking-widest uppercase">GENDER</label>
+                    <select id="user-gender" class="w-full p-3 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold focus:border-blue-900 outline-none">
+                        <option value="male" id="opt-male">Laki-laki</option>
+                        <option value="female" id="opt-female">Perempuan</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="processIdentity()" id="btn-start-misi-el" class="navy-bg text-white px-12 py-4 rounded-full font-bold text-xl shadow-xl hover:opacity-90 transition transform hover:scale-105 uppercase">Mulai Misi</button>
+        </div>
+
+        <div id="game-ui" class="hidden game-card p-10">
+            <button onclick="showDiscussionManual()" class="tips-btn" id="tips-trigger" title="Tips Arsitek">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.674a1 1 0 00.922-.627l.338-.844a1 1 0 01.922-.627h2.146M13 17v3m-2-3v3m-3.87-4.512L5.414 10.17a1 1 0 010-1.414l3.12-3.12a1 1 0 011.414 0l4.316 4.316a1 1 0 010 1.414l-3.12 3.12a1 1-0 1-1.414 0z" />
+                </svg>
+            </button>
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Part 1</span>
+                    <h2 class="text-2xl font-bold navy-text" id="game-title-text">Galaxy Sequence</h2>
+                </div>
+                <div class="text-xl font-bold emerald-text" id="q-counter">1 / 15</div>
+            </div>
+            <div class="text-center py-4">
+                <p class="text-lg text-slate-500 mb-8 font-semibold italic" id="q-instruction">Ketik angka yang hilang!</p>
+                <div id="interaction-area" class="min-h-[150px] flex flex-wrap justify-center items-center gap-2"></div>
+                <div class="flex justify-between max-w-md mx-auto mt-10 border-t pt-6">
+                    <button id="btn-prev" onclick="prevQ()" class="nav-btn px-6 py-2 bg-slate-100 rounded-xl font-bold text-slate-500 hover:bg-slate-200 transition">← PREV</button>
+                    <button id="btn-check" onclick="checkPart1()" class="px-10 py-2 emerald-bg text-white rounded-xl font-bold shadow-lg hover:opacity-90 transition uppercase">Check</button>
+                    <button id="btn-next" onclick="nextQ()" class="nav-btn px-6 py-2 bg-slate-100 rounded-xl font-bold text-slate-500 hover:bg-slate-200 transition">NEXT →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden game-card p-10 text-center">
+            <h1 class="text-4xl font-extrabold navy-text mb-2 uppercase" id="txt-congrats">SELAMAT!</h1>
+            <div class="grid grid-cols-3 gap-3 my-8">
+                <div class="bg-emerald-50 p-4 rounded-xl"><p class="text-[10px] font-bold emerald-text uppercase mb-1" id="lbl-res-c1">Benar (1x)</p><p class="text-3xl font-black emerald-text" id="res-c1">0</p></div>
+                <div class="bg-blue-50 p-4 rounded-xl"><p class="text-[10px] font-bold navy-text uppercase mb-1" id="lbl-res-c2">Benar (2x)</p><p class="text-3xl font-black navy-text" id="res-c2">0</p></div>
+                <div class="bg-red-50 p-4 rounded-xl"><p class="text-[10px] font-bold text-red-500 uppercase mb-1" id="lbl-res-f">Salah</p><p class="text-3xl font-black text-red-500" id="res-f">0</p></div>
+            </div>
+            <div class="text-6xl font-black navy-text mb-4" id="res-score">0%</div>
+            <p id="txt-motivation" class="italic text-slate-600 mb-8 max-w-md mx-auto"></p>
+            <button id="btn-menu-utama" onclick="location.reload()" class="navy-bg text-white px-10 py-4 rounded-full font-bold shadow-xl uppercase">Main Lagi</button>
+        </div>
+    </div>
+
+    <div id="msg-box" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[200]">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center feedback-pop shadow-2xl overflow-y-auto max-h-[90vh]">
+            <div id="msg-icon" class="text-6xl mb-4"></div>
+            <h3 id="msg-title" class="text-2xl font-bold navy-text mb-2"></h3>
+            <p id="msg-text" class="text-slate-600 mb-6"></p>
+            <div id="discussion-area" class="hidden mb-6 text-left bg-blue-50 p-4 rounded-xl border-l-4 border-blue-900">
+                <p class="text-xs font-bold text-blue-900 mb-1 uppercase" id="lbl-discussion">PEMBAHASAN:</p>
+                <p id="discussion-content" class="text-sm text-slate-700"></p>
+            </div>
+            <button id="msg-btn" class="w-full py-4 rounded-2xl font-bold text-white shadow-lg"></button>
+        </div>
+    </div>
+
+    <script>
+        let lang = 'id';
+        let user = { name: "", gender: "" };
+        let currentQ = 0;
+        let attempts = 0;
+        let stats = { c1: 0, c2: 0, f: 0 };
+        let answers = [];
+
+        const TRANS = {
+            id: {
+                setup: "Galaxy Sequence Mapper", lblName: "NAMA LENGKAP", lblGender: "GENDER", optMale: "Laki-laki", optFemale: "Perempuan",
+                welcome: "Halo, Arsitek {name}!", mission: "Perbaiki blueprint navigasi!",
+                l1Title: "Galaxy Sequence", l1Inst: "Ketik angka yang hilang untuk melengkapi koordinat!",
+                congrats: "NAVIGASI SELESAI, {name}!", resC1: "Benar (1x)", resC2: "Benar (2x)", resF: "Salah", accuracy: "Skor Akurasi",
+                motivation: "Ketelitianmu dalam angka sangat luar biasa!",
+                chance: "1 Kesempatan lagi!", wrong: "Salah angka! Cek pola pengurangannya.",
+                finalFail: "Sistem error! Mari pelajari jalurnya.",
+                correct: "Koordinat Akurat!", cont: "LANJUTKAN", try: "COBA LAGI", disc: "TIPS ARSITEK", check: "PERIKSA",
+                btnStart: "MULAI MISI", btnMenu: "MAIN LAGI"
+            },
+            en: {
+                setup: "Galaxy Sequence Mapper", lblName: "FULL NAME", lblGender: "GENDER", optMale: "Male", optFemale: "Female",
+                welcome: "Hello, Architect {name}!", mission: "Fix the navigation blueprints!",
+                l1Title: "Galaxy Sequence", l1Inst: "Type the missing numbers to complete coordinates!",
+                congrats: "NAVIGATION COMPLETE, {name}!", resC1: "Correct (1st)", resC2: "Correct (2nd)", resF: "Incorrect", accuracy: "Accuracy Score",
+                motivation: "Your precision with numbers is truly outstanding!",
+                chance: "1 chance left!", wrong: "Wrong number! Check the subtraction pattern.",
+                finalFail: "System error! Let's study the path.",
+                correct: "Coordinates Accurate!", cont: "CONTINUE", try: "TRY AGAIN", disc: "ARCHITECT TIPS", check: "CHECK",
+                btnStart: "START MISSION", btnMenu: "PLAY AGAIN"
+            }
+        };
+
+        const DATA = [
+            { q: "120, 114, 108, ...", correct: ["102"], exp: { id: "Berkurang 6. 108 - 6 = 102.", en: "Minus 6. 108 - 6 = 102." } },
+            { q: "200, 193, ..., 179, ..., ..., 158", correct: ["186", "172", "165"], exp: { id: "Pola -7: 193-7=186, 179-7=172, 172-7=165.", en: "Pattern -7: 193-7=186, 179-7=172, 172-7=165." } },
+            { q: "500, 492, 484, ...", correct: ["476"], exp: { id: "Pola -8. 484 - 8 = 476.", en: "Pattern -8. 484 - 8 = 476." } },
+            { q: "1000, 990, ..., 970, ...", correct: ["980", "960"], exp: { id: "Pola -10: 990-10=980, 970-10=960.", en: "Pattern -10: 990-10=980, 970-10=960." } },
+            { q: "150, 138, 126, ...", correct: ["114"], exp: { id: "Pola -12. 126 - 12 = 114.", en: "Pattern -12. 126 - 12 = 114." } },
+            { q: "300, 285, ..., ..., 240", correct: ["270", "255"], exp: { id: "Pola -15: 285-15=270, 270-15=255.", en: "Pattern -15: 285-15=270, 270-15=255." } },
+            { q: "600, 580, 560, ...", correct: ["540"], exp: { id: "Pola -20. 560 - 20 = 540.", en: "Pattern -20. 560 - 20 = 540." } },
+            { q: "1000, ..., 950, ..., 900", correct: ["975", "925"], exp: { id: "Pola -25. 1000-25=975, 950-25=925.", en: "Pattern -25. 1000-25=975, 950-25=925." } },
+            { q: "5000, 4950, 4900, ...", correct: ["4850"], exp: { id: "Pola -50. 4900 - 50 = 4850.", en: "Pattern -50. 4900 - 50 = 4850." } },
+            { q: "123, 114, 105, ...", correct: ["96"], exp: { id: "Pola -9. 105 - 9 = 96.", en: "Pattern -9. 105 - 9 = 96." } },
+            { q: "444, ..., 430, ..., 416", correct: ["437", "423"], exp: { id: "Pola -7: 444-7=437, 430-7=423.", en: "Pattern -7: 444-7=437, 430-7=423." } },
+            { q: "88, ..., ..., 55", correct: ["77", "66"], exp: { id: "Pola -11: 88-11=77, 77-11=66.", en: "Pattern -11: 88-11=77, 77-11=66." } },
+            { q: "999, 986, 973, ...", correct: ["960"], exp: { id: "Pola -13. 973 - 13 = 960.", en: "Pattern -13. 973 - 13 = 960." } },
+            { q: "2026, 2016, ..., ..., 1986", correct: ["2006", "1996"], exp: { id: "Pola -10: 2016-10=2006, 2006-10=1996.", en: "Pattern -10: 2016-10=2006, 2006-10=1996." } },
+            { q: "155, 147, 139, ...", correct: ["131"], exp: { id: "Pola -8. 139 - 8 = 131.", en: "Pattern -8. 139 - 8 = 131." } }
+        ];
+
+        function safeSetText(id, text) { const el = document.getElementById(id); if (el) el.innerText = text; }
+        function setLanguage(l) { 
+            lang = l; updateUI(); 
+            const bId = document.getElementById('btn-id'); const bEn = document.getElementById('btn-en');
+            if (bId) bId.className = lang === 'id' ? 'px-4 py-2 bg-blue-900 text-white rounded-lg font-bold' : 'px-4 py-2 bg-white text-blue-900 rounded-lg font-bold shadow-md';
+            if (bEn) bEn.className = lang === 'en' ? 'px-4 py-2 bg-blue-900 text-white rounded-lg font-bold' : 'px-4 py-2 bg-white text-blue-900 rounded-lg font-bold shadow-md';
+        }
+
+        function updateUI() {
+            const t = TRANS[lang];
+            safeSetText('txt-setup-desc', t.setup); safeSetText('lbl-name', t.lblName); safeSetText('lbl-gender', t.lblGender);
+            safeSetText('opt-male', t.optMale); safeSetText('opt-female', t.optFemale); safeSetText('btn-start-misi-el', t.btnStart);
+            safeSetText('lbl-res-c1', t.resC1); safeSetText('lbl-res-c2', t.resC2); safeSetText('lbl-res-f', t.resF);
+            safeSetText('lbl-accuracy', t.accuracy); safeSetText('lbl-discussion', t.disc); safeSetText('btn-check', t.check);
+            safeSetText('btn-menu-utama', t.btnMenu);
+            if (user.name) {
+                safeSetText('txt-welcome', t.welcome.replace('{name}', user.name)); safeSetText('txt-congrats', t.congrats.replace('{name}', user.name.toUpperCase()));
+                safeSetText('txt-motivation', t.motivation); renderQ();
+            }
+        }
+
+        function showScreen(id) { ['setup-screen', 'game-ui', 'result-screen'].forEach(s => document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+        function processIdentity() { const n = document.getElementById('user-name').value.trim(); if (!n) return; user.name = n; user.gender = document.getElementById('user-gender').value; answers = new Array(DATA.length).fill(null); setLanguage(lang); showScreen('game-ui'); }
+
+        function renderQ() {
+            const data = DATA[currentQ]; const t = TRANS[lang];
+            safeSetText('q-counter', `${currentQ + 1} / ${DATA.length}`); safeSetText('q-instruction', t.l1Inst);
+            const area = document.getElementById('interaction-area'); area.innerHTML = '';
+            const seqDiv = document.createElement('div'); seqDiv.className = "flex flex-wrap justify-center items-center gap-2 text-3xl font-bold text-slate-700";
+            const parts = data.q.split(', '); let inputIdx = 0;
+            parts.forEach((p, idx) => {
+                if (p === "...") {
+                    const box = document.createElement('input'); box.type = "text"; box.className = `blueprint-input ${answers[currentQ] ? 'answered' : ''}`;
+                    if (answers[currentQ]) box.value = data.correct[inputIdx];
+                    seqDiv.appendChild(box); inputIdx++;
+                } else { const s = document.createElement('span'); s.innerText = p; seqDiv.appendChild(s); }
+                if (idx < parts.length - 1) { const c = document.createElement('span'); c.innerText = ","; seqDiv.appendChild(c); }
+            });
+            area.appendChild(seqDiv);
+            document.getElementById('btn-prev').disabled = currentQ === 0; document.getElementById('btn-next').disabled = answers[currentQ] === null;
+        }
+
+        function checkPart1() {
+            if (answers[currentQ]) return;
+            const data = DATA[currentQ]; const t = TRANS[lang]; const inputs = document.querySelectorAll('.blueprint-input');
+            let userAns = []; let allFilled = true;
+            inputs.forEach(i => { if (i.value.trim() === "") allFilled = false; userAns.push(i.value.trim()); });
+            if (!allFilled) return;
+            if (JSON.stringify(userAns) === JSON.stringify(data.correct)) {
+                if (attempts === 0) stats.c1++; else stats.c2++;
+                answers[currentQ] = { st: 'ok' }; showMessage('💎', t.correct, "", t.cont, 'emerald-bg', false, "", nextQ);
+            } else {
+                attempts++;
+                if (attempts === 1) showMessage('🏗️', t.chance, t.wrong, t.try, 'bg-red-500', false, "", null);
+                else { stats.f++; answers[currentQ] = { st: 'fail' }; showMessage('📖', t.finalFail, "", t.cont, 'navy-bg', true, data.exp[lang], nextQ); }
+            }
+            renderQ();
+        }
+
+        function nextQ() { if (currentQ < DATA.length - 1) { currentQ++; attempts = 0; renderQ(); } else if (answers[currentQ]) showResult(); }
+        function prevQ() { if (currentQ > 0) { currentQ--; attempts = 0; renderQ(); } }
+
+        function showResult() {
+            const score = Math.round(((stats.c1 * 100 + stats.c2 * 50) / (DATA.length * 100)) * 100);
+            safeSetText('res-c1', stats.c1); safeSetText('res-c2', stats.c2); safeSetText('res-f', stats.f); safeSetText('res-score', score + "%");
+            showScreen('result-screen');
+        }
+
+        function showDiscussionManual() { showMessage('📖', TRANS[lang].disc, "", TRANS[lang].cont, 'navy-bg', true, DATA[currentQ].exp[lang], null); }
+
+        function showMessage(icon, title, text, btn, color, disc, dText, cb) {
+            const b = document.getElementById('msg-box'); safeSetText('msg-icon', icon); safeSetText('msg-title', title); safeSetText('msg-text', text);
+            const da = document.getElementById('discussion-area'); if (disc) { da.classList.remove('hidden'); safeSetText('discussion-content', dText); } else da.classList.add('hidden');
+            const bt = document.getElementById('msg-btn'); bt.innerText = btn; bt.className = "w-full py-4 rounded-2xl font-bold text-white shadow-lg " + color;
+            bt.onclick = () => { b.classList.add('hidden'); if (cb) cb(); }; b.classList.remove('hidden');
+        }
+
+        window.onload = () => setLanguage('id');
+    </script>
+</body>
+</html>
